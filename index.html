@@ -578,6 +578,8 @@
       cur.pause();
       active = 1 - active;
       cur = players[active];
+    } else if (cur.dataset.trackIndex === String(i) && cur.src){
+      /* Ya cargado en el elemento activo: no recargar ni tirar el buffer */
     } else {
       cur.src = tracks[i].file;
       cur.dataset.trackIndex = String(i);
