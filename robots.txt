@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://inedit-music.github.io/winter-jazz-iii/sitemap.xml
