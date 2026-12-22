@@ -89,7 +89,6 @@
   .logo-wrap{position:relative;display:inline-block;line-height:0;overflow:hidden}
   .logo-wrap img.logo{
     display:block;width:100%;height:auto;
-    mix-blend-mode:screen;
     filter:drop-shadow(0 2px 14px rgba(0,0,0,.55));
     animation:logoHalo 20s ease-in-out infinite;
   }
@@ -152,6 +151,8 @@
     font-size:clamp(26px,3.4vw,36px);line-height:1.12;color:var(--cream);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
+  .now-album{display:none}
+  .fire-flame{display:none}
   .progress-row{display:flex;align-items:center;gap:12px;margin-top:14px}
   .time{
     font-size:12px;color:var(--cream-dim);min-width:38px;text-align:center;
@@ -326,6 +327,39 @@
     .fire{padding:8px 14px;gap:10px}
     .fire .fire-label{font-size:17px}
     .fire input[type=range]{width:88px}
+    /* Calco del diseño minimalista (punto verde) */
+    .bg::before{filter:blur(42px) brightness(.54) saturate(1.28)}
+    .bg::after{background:
+      radial-gradient(ellipse at 50% 58%,rgba(255,166,66,.10) 0%,rgba(255,166,66,0) 55%),
+      linear-gradient(to bottom,rgba(10,6,3,.12) 0%,rgba(10,6,3,0) 26%,rgba(36,22,11,0) calc(56.25vw - 110px),rgba(36,22,11,.30) calc(56.25vw - 30px),rgba(36,22,11,.44) calc(56.25vw + 46px),rgba(24,14,7,.58) 100%)}
+    .now-label{font-size:10px;color:var(--cream-dim)}
+    .now-title{font-size:24px;font-weight:500}
+    .now-album{display:block;margin-top:14px;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--cream-dim)}
+    .progress-row{margin-top:20px}
+    .time{font-size:11px;color:var(--cream-dim)}
+    input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,rgba(245,234,214,.85) var(--fill,0%),rgba(245,234,214,.28) var(--fill,0%))}
+    input[type=range]::-webkit-slider-thumb{width:11px;height:11px;margin-top:-4.5px;background:var(--cream);border:none;box-shadow:none}
+    input[type=range]::-moz-range-track{height:2px;background:rgba(245,234,214,.28)}
+    input[type=range]::-moz-range-progress{height:2px;background:rgba(245,234,214,.85)}
+    input[type=range]::-moz-range-thumb{width:11px;height:11px;background:var(--cream);border:none;box-shadow:none}
+    .controls{gap:26px;margin-top:14px}
+    .btn-icon{width:36px;height:36px;color:var(--cream)}
+    .btn-icon svg{width:19px;height:19px}
+    .btn-play{width:58px;height:58px;background:transparent;color:var(--cream);
+      border:1px solid rgba(245,234,214,.55);box-shadow:none}
+    .btn-play:hover{background:rgba(245,234,214,.08)}
+    .btn-play svg{width:22px;height:22px}
+    .fire{margin-top:16px;padding:10px 20px;gap:14px;background:transparent;
+      border:1px solid rgba(245,234,214,.28);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+    .fire-flame{display:block;width:16px;height:16px;color:var(--gold-soft)}
+    .fire .fire-label{font-family:'Inter',system-ui,sans-serif;font-style:normal;font-size:11px;
+      letter-spacing:.3em;text-transform:uppercase;color:var(--cream)}
+    .fire input[type=range]{width:110px}
+    .fire .btn-icon{display:none}
+    .track{font-weight:300;color:rgba(245,234,214,.82)}
+    .track .name{font-weight:300}
+    .track.active{background:rgba(245,234,214,.10)}
+    .track.active .name{font-weight:400}
     .gate{gap:14px;padding:calc(56.25vw + 16px) 24px 26px;justify-content:flex-start;overflow-y:auto;
       background:linear-gradient(to bottom,rgba(12,7,3,0) 0%,rgba(12,7,3,0) 38vw,rgba(43,26,12,.18) 54vw,rgba(43,26,12,.30) 100%)}
     .gate .logo-wrap{width:min(270px,62vw)}
@@ -457,6 +491,7 @@
       <section class="player" aria-label="Reproductor">
         <div class="now-label" id="nowLabel">Tema 1 de 14</div>
         <div class="now-title" id="nowTitle">The Makings of the Light</div>
+        <div class="now-album">Winter Jazz III</div>
         <div class="progress-row">
           <span class="time" id="timeNow">0:00</span>
           <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Progreso del tema">
@@ -490,6 +525,7 @@
       </section>
 
       <div class="fire" aria-label="Sonido de chimenea">
+        <svg class="fire-flame" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2s1 3.2-1.2 5.6C9 9.5 7.5 11 7.5 13.5A4.6 4.6 0 0 0 12.1 18a4.6 4.6 0 0 0 4.6-4.5c0-1.7-.8-2.9-1.6-4.2-.3 1-.9 1.7-1.8 2.2.4-3.2-.3-6.9-1.3-9.5ZM12 22a7 7 0 0 1-7-7c0-3 1.8-5.2 3.4-7C10.2 6.1 11.6 4.2 12 2c2.9 2.6 4.4 5.6 4.2 9 .7-.6 1.2-1.4 1.6-2.4 1.3 1.8 2.2 3.9 2.2 6.4a7 7 0 0 1-8 7Z"/></svg>
         <span class="fire-label">Chimenea</span>
         <input type="range" id="volFire" min="0" max="100" value="40" aria-label="Volumen de la chimenea">
         <button class="btn-icon" id="btnFireMute" aria-label="Silenciar chimenea" title="Silencio">
