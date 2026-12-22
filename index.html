@@ -283,8 +283,10 @@
       filter:blur(42px) brightness(.52) saturate(1.3);
       transform:scale(1.3);
     }
-    .bg video{height:56.25vw;object-fit:cover;z-index:1}
-    .bg::after{z-index:2;background:linear-gradient(to bottom,rgba(10,6,3,.15) 0%,rgba(10,6,3,0) 26%,rgba(23,16,10,0) calc(56.25vw - 52px),rgba(23,16,10,.5) 56.25vw,rgba(23,16,10,.38) 100%)}
+    .bg video{height:56.25vw;object-fit:cover;z-index:1;
+      -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 84px),transparent 100%);
+      mask-image:linear-gradient(to bottom,#000 calc(100% - 84px),transparent 100%)}
+    .bg::after{z-index:2;background:linear-gradient(to bottom,rgba(10,6,3,.15) 0%,rgba(10,6,3,0) 26%,rgba(23,16,10,0) calc(56.25vw - 110px),rgba(23,16,10,.28) calc(56.25vw - 30px),rgba(23,16,10,.42) calc(56.25vw + 46px),rgba(23,16,10,.38) 100%)}
     .scene{padding:calc(56.25vw + 10px) 12px calc(12px + env(safe-area-inset-bottom))}
     .scene header .logo-wrap{width:min(190px,48vw)}
     .stage{flex-direction:column;justify-content:flex-end;align-items:stretch;gap:10px;min-height:0;padding-top:10px}
@@ -338,6 +340,52 @@
     .gate p{font-size:18px}
     .gate button{padding:11px 28px;font-size:15px}
   }
+  /* ---------- Contacto discreto ---------- */
+  .btn-contact{
+    position:fixed;top:16px;right:16px;z-index:30;
+    width:42px;height:42px;border-radius:50%;
+    background:rgba(20,13,8,.5);border:1px solid var(--panel-border);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    color:var(--gold-soft);opacity:.75;transition:opacity .2s,background .2s;
+  }
+  .btn-contact:hover{opacity:1;background:rgba(20,13,8,.72)}
+  .btn-contact svg{width:19px;height:19px;fill:currentColor}
+  .contact-overlay{
+    position:fixed;inset:0;z-index:40;display:none;
+    align-items:center;justify-content:center;padding:20px;
+    background:rgba(8,5,2,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .contact-overlay.open{display:flex}
+  .contact-card{
+    width:min(420px,100%);max-height:92dvh;overflow-y:auto;
+    background:rgba(26,17,10,.92);border:1px solid var(--panel-border);
+    border-radius:20px;padding:26px 26px 22px;position:relative;
+    box-shadow:0 24px 60px rgba(0,0,0,.55);
+  }
+  .contact-card h2{
+    font-family:'Cormorant Garamond',serif;font-weight:600;font-size:27px;
+    color:var(--cream);margin-bottom:4px;
+  }
+  .contact-card .contact-sub{font-size:14px;color:var(--cream-dim);margin-bottom:18px;line-height:1.45}
+  .contact-close{
+    position:absolute;top:12px;right:12px;width:34px;height:34px;
+    color:var(--cream-dim);font-size:20px;line-height:1;
+  }
+  .contact-card label{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-soft);margin:14px 0 6px}
+  .contact-card input,.contact-card textarea{
+    width:100%;font-family:inherit;font-size:15px;color:var(--cream);
+    background:rgba(245,234,214,.07);border:1px solid rgba(217,169,79,.3);
+    border-radius:12px;padding:11px 14px;outline:none;resize:vertical;
+  }
+  .contact-card input:focus,.contact-card textarea:focus{border-color:var(--gold)}
+  .contact-send{
+    width:100%;margin-top:20px;padding:13px;border-radius:999px;
+    font-size:15px;font-weight:500;letter-spacing:.05em;color:#241708;
+    background:linear-gradient(160deg,#eec987,#c9963c);
+  }
+  .contact-send:hover{background:linear-gradient(160deg,#f4d79c,#d9a94f)}
+  .contact-send:disabled{opacity:.6;cursor:wait}
+  .contact-status{font-size:14px;margin-top:14px;line-height:1.45;color:var(--gold-soft);min-height:20px}
   @media (prefers-reduced-motion:reduce){
     .logo-wrap .shine,.logo-wrap img.logo{animation:none}
     .gate{transition:none}
@@ -417,6 +465,28 @@
   <span class="logo-wrap"><img class="logo" src="logo.png" alt="Winter Jazz III"><span class="shine"></span></span>
   <p>Prepárate algo caliente, ponte cómodo y deja sonar 45 minutos de jazz vocal. Con el fuego encendido y el tocadiscos girando, disfruta de catorce canciones suaves para leer, estudiar o simplemente desconectar. ¡Felices fiestas!</p>
   <button id="btnEnter">Escuchar Winter Jazz III</button>
+</div>
+
+<button class="btn-contact" id="btnContact" aria-label="Enviar un mensaje" title="Enviar un mensaje">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h17A1.5 1.5 0 0 1 22 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5v-13Zm10 7.1L3.6 6.2h16.8L12 12.6Z"/></svg>
+</button>
+
+<div class="contact-overlay" id="contactOverlay" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+  <div class="contact-card">
+    <button class="contact-close" id="btnContactClose" aria-label="Cerrar">×</button>
+    <h2 id="contactTitle">Escríbeme</h2>
+    <p class="contact-sub">¿Te ha gustado Winter Jazz III? Cuéntame qué tema te ha llegado más, o lo que quieras.</p>
+    <form id="contactForm">
+      <label for="contactName">Tu nombre</label>
+      <input id="contactName" name="name" type="text" autocomplete="name" required>
+      <label for="contactEmail">Tu correo</label>
+      <input id="contactEmail" name="email" type="email" autocomplete="email" required>
+      <label for="contactMessage">Mensaje</label>
+      <textarea id="contactMessage" name="message" rows="4" required></textarea>
+      <button class="contact-send" id="btnContactSend" type="submit">Enviar mensaje</button>
+      <p class="contact-status" id="contactStatus" aria-live="polite"></p>
+    </form>
+  </div>
 </div>
 
 <audio id="audioA" preload="metadata"></audio>
@@ -734,6 +804,48 @@
     startFire();
   }
   els.btnEnter.addEventListener('click', enter);
+
+  /* ---------- Contacto ---------- */
+  var contactOverlay = document.getElementById('contactOverlay');
+  var contactForm = document.getElementById('contactForm');
+  var contactStatus = document.getElementById('contactStatus');
+  var btnContactSend = document.getElementById('btnContactSend');
+  document.getElementById('btnContact').addEventListener('click', function(){
+    contactOverlay.classList.add('open');
+  });
+  document.getElementById('btnContactClose').addEventListener('click', function(){
+    contactOverlay.classList.remove('open');
+  });
+  contactOverlay.addEventListener('click', function(e){
+    if (e.target === contactOverlay) contactOverlay.classList.remove('open');
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') contactOverlay.classList.remove('open');
+  });
+  contactForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    btnContactSend.disabled = true;
+    contactStatus.textContent = 'Enviando…';
+    var data = {
+      name: document.getElementById('contactName').value,
+      email: document.getElementById('contactEmail').value,
+      message: document.getElementById('contactMessage').value,
+      _subject: 'Winter Jazz III — mensaje desde la web'
+    };
+    fetch('https://formsubmit.co/ajax/7f99c0a5526200253af39d6d28c096fd', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+      body: JSON.stringify(data)
+    }).then(function(r){
+      if (!r.ok) throw new Error('send');
+      contactStatus.textContent = 'Mensaje enviado. ¡Gracias por escribir!';
+      contactForm.reset();
+    }).catch(function(){
+      contactStatus.textContent = 'No se ha podido enviar. Inténtalo de nuevo en un momento.';
+    }).then(function(){
+      btnContactSend.disabled = false;
+    });
+  });
 
   /* Estado inicial */
   setFill(els.seek); setFill(els.volMusic); setFill(els.volFire);
