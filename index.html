@@ -87,7 +87,29 @@
     pointer-events:none;
   }
   /* ---------- Logo con destello ---------- */
-  .logo-wrap{display:inline-block;line-height:0}
+  .logo-wrap{position:relative;display:inline-block;line-height:0}
+  .logo-wrap .shine{
+    position:absolute;inset:0;pointer-events:none;
+    -webkit-mask-image:url('logo-v3.png');mask-image:url('logo-v3.png');
+    mask-mode:alpha;
+    -webkit-mask-size:100% 100%;mask-size:100% 100%;
+    -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+    background:linear-gradient(105deg,
+      transparent 38%,
+      rgba(255,196,96,.25) 46%,
+      rgba(255,214,140,.85) 50%,
+      rgba(255,196,96,.25) 54%,
+      transparent 62%);
+    background-size:260% 100%;
+    background-position:130% 0;
+    mix-blend-mode:screen;
+    animation:logoShine 20s ease-in-out infinite;
+  }
+  @keyframes logoShine{
+    0%{background-position:130% 0}
+    20%{background-position:-30% 0}
+    100%{background-position:-30% 0}
+  }
   .logo-wrap img.logo{display:block;width:100%;height:auto}
   /* ---------- Escena ---------- */
   .scene{
@@ -453,7 +475,7 @@
 
 <div class="scene">
   <header>
-    <span class="logo-wrap"><img class="logo" src="logo-v3.png" alt="Winter Jazz III"></span>
+    <span class="logo-wrap"><img class="logo" src="logo-v3.png" alt="Winter Jazz III"><span class="shine"></span></span>
   </header>
 
   <div class="stage">
@@ -515,7 +537,7 @@
 </div>
 
 <div class="gate" id="gate">
-  <span class="logo-wrap"><img class="logo" src="logo-v3.png" alt="Winter Jazz III"></span>
+  <span class="logo-wrap"><img class="logo" src="logo-v3.png" alt="Winter Jazz III"><span class="shine"></span></span>
   <p>Prepárate algo caliente, ponte cómodo y deja sonar 45 minutos de jazz vocal. Con el fuego encendido y el tocadiscos girando, disfruta de catorce canciones suaves para leer, estudiar o simplemente desconectar. ¡Felices fiestas!</p>
   <button id="btnEnter">Escuchar Winter Jazz III</button>
 </div>
