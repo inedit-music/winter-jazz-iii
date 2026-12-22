@@ -87,16 +87,8 @@
     pointer-events:none;
   }
   /* ---------- Logo con destello ---------- */
-  .logo-wrap{position:relative;display:inline-block;line-height:0;overflow:hidden}
-  .logo-wrap img.logo{
-    display:block;width:100%;height:auto;
-    filter:drop-shadow(0 2px 14px rgba(0,0,0,.55));
-    animation:logoHalo 20s ease-in-out infinite;
-  }
-  @keyframes logoHalo{
-    0%,16%,100%{filter:drop-shadow(0 2px 14px rgba(0,0,0,.55))}
-    8%{filter:drop-shadow(0 2px 14px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(255,196,96,.45))}
-  }
+  .logo-wrap{display:inline-block;line-height:0}
+  .logo-wrap img.logo{display:block;width:100%;height:auto}
   /* ---------- Escena ---------- */
   .scene{
     position:relative;z-index:2;height:100dvh;
@@ -447,7 +439,6 @@
   .contact-send:disabled{opacity:.6;cursor:wait}
   .contact-status{font-size:14px;margin-top:14px;line-height:1.45;color:var(--gold-soft);min-height:20px}
   @media (prefers-reduced-motion:reduce){
-    .logo-wrap img.logo{animation:none}
     .gate{transition:none}
   }
 </style>
