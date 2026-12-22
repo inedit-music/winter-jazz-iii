@@ -124,7 +124,7 @@
     padding:clamp(14px,3vh,34px) clamp(16px,4vw,48px);
   }
   .scene header{display:flex;justify-content:center;pointer-events:none}
-  .scene header .logo-wrap{width:min(400px,60vw)}
+  .scene header .logo-wrap{width:min(460px,62vw)}
   .stage{
     flex:1;display:flex;align-items:flex-end;justify-content:space-between;
     gap:24px;min-height:0;padding-top:16px;
@@ -257,7 +257,7 @@
     position:fixed;inset:0;z-index:10;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:clamp(18px,4vh,34px);padding:24px;text-align:center;
-    background:radial-gradient(ellipse at center,rgba(12,7,3,.18) 0%,rgba(12,7,3,.62) 100%);
+    background:radial-gradient(ellipse at center,rgba(12,7,3,.42) 0%,rgba(12,7,3,.78) 100%);
     transition:opacity 1.1s ease;
   }
   .gate.hidden{opacity:0;pointer-events:none}
@@ -309,10 +309,10 @@
     .fire{padding:8px 14px;gap:10px}
     .fire .fire-label{font-size:17px}
     .fire input[type=range]{width:88px}
-    .gate{gap:20px;padding:calc(56.25vw + 14px) 24px 30px;justify-content:center;
-      background:radial-gradient(ellipse at 50% 74%,rgba(74,44,16,.30) 0%,rgba(12,7,3,.45) 80%)}
-    .gate .logo-wrap{width:min(400px,80vw)}
-    .gate p{font-size:19px;line-height:1.4}
+    .gate{gap:14px;padding:calc(56.25vw + 16px) 24px 26px;justify-content:flex-start;overflow-y:auto;
+      background:linear-gradient(to bottom,rgba(12,7,3,0) 0%,rgba(12,7,3,0) 38vw,rgba(18,11,6,.88) 54vw,rgba(18,11,6,.96) 62vw,#17100a 100%)}
+    .gate .logo-wrap{width:min(270px,62vw)}
+    .gate p{font-size:17px;line-height:1.42}
     .gate button{padding:13px 30px;font-size:15px}
   }
   /* ---------- Móvil vertical con pantalla baja: todo compacto, sin solapes ---------- */
@@ -326,9 +326,9 @@
     .progress-row{margin-top:6px}
     .btn-play{width:46px;height:46px}
     .fire{padding:6px 12px}
-    .gate{gap:14px}
-    .gate .logo-wrap{width:min(300px,68vw)}
-    .gate p{font-size:17px}
+    .gate{gap:12px}
+    .gate .logo-wrap{width:min(240px,58vw)}
+    .gate p{font-size:16px}
   }
   /* ---------- Móvil horizontal (pantalla baja) ---------- */
   @media (orientation:landscape) and (max-height:600px) and (max-width:1100px){
@@ -493,7 +493,7 @@
 </div>
 
 <button class="btn-contact" id="btnContact" aria-label="Enviar un mensaje" title="Enviar un mensaje">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h17A1.5 1.5 0 0 1 22 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5v-13Zm10 7.1L3.6 6.2h16.8L12 12.6Z"/></svg>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z"/></svg>
 </button>
 
 <a class="btn-youtube" href="https://youtu.be/juhPsc-6vgE" target="_blank" rel="noopener" aria-label="Ver en YouTube" title="Ver en YouTube">
