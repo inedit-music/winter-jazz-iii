@@ -506,6 +506,9 @@
           <button class="btn-icon active" id="btnRepeat" aria-label="Repetir" title="Repetir">
             <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
           </button>
+          <button class="btn-icon" id="btnCast" aria-label="Enviar a la TV" title="Enviar a la TV">
+            <svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v3h2V5h18v14h-7v2h7a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM1 18v3h3a3 3 0 0 0-3-3zm0-4v2a5 5 0 0 1 5 5h2a7 7 0 0 0-7-7zm0-4v2a9 9 0 0 1 9 9h2A11 11 0 0 0 1 10z"/></svg>
+          </button>
           <span class="spacer"></span>
           <div class="vol-row">
             <button class="btn-icon" id="btnMute" aria-label="Silenciar música" title="Silencio">
@@ -966,6 +969,67 @@
     navigator.mediaSession.setActionHandler('nexttrack', function(){ els.btnNext.click(); });
     navigator.mediaSession.setActionHandler('previoustrack', function(){ els.btnPrev.click(); });
   }
+  window.__wj={tracks:tracks,getCurrent:function(){return current;},players:players,fire:els.fire};
+})();
+</script>
+<script>
+(function(){
+  var btn=document.getElementById('btnCast');
+  if(!btn) return;
+  var castReady=false;
+  window.__onGCastApiAvailable=function(ok){
+    if(!ok||!window.cast) return;
+    cast.framework.CastContext.getInstance().setOptions({
+      receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+      autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
+    });
+    castReady=true;
+  };
+  var s=document.createElement('script');
+  s.src='https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';
+  document.head.appendChild(s);
+  function loadOnTv(session){
+    var wj=window.__wj, start=wj.getCurrent();
+    var items=wj.tracks.map(function(t){
+      var info=new chrome.cast.media.MediaInfo(new URL(t.file,location.href).href,'audio/mpeg');
+      info.metadata=new chrome.cast.media.MusicTrackMediaMetadata();
+      info.metadata.title=t.title;
+      info.metadata.albumName='Winter Jazz III';
+      info.metadata.images=[new chrome.cast.Image(new URL('poster.jpg',location.href).href)];
+      return new chrome.cast.media.QueueItem(info);
+    });
+    var req=new chrome.cast.media.LoadRequest(items[start].media);
+    req.queueData=new chrome.cast.media.QueueData();
+    req.queueData.items=items;
+    req.queueData.startIndex=start;
+    req.queueData.repeatMode=chrome.cast.media.RepeatMode.ALL;
+    req.autoplay=true;
+    return session.loadMedia(req);
+  }
+  btn.addEventListener('click',function(){
+    var wj=window.__wj;
+    if(castReady){
+      var ctx=cast.framework.CastContext.getInstance();
+      var session=ctx.getCurrentSession();
+      var go=function(sess){
+        loadOnTv(sess).then(function(){
+          wj.players.forEach(function(p){p.pause();});
+          btn.classList.add('active');
+        }).catch(function(){ alert('No se pudo enviar a la TV.'); });
+      };
+      if(session){ go(session); }
+      else{
+        ctx.requestSession().then(function(){
+          var sess=ctx.getCurrentSession();
+          if(sess) go(sess);
+        }).catch(function(){});
+      }
+    } else if(wj && wj.players[0].webkitShowPlaybackTargetPicker){
+      wj.players.forEach(function(p){ if(p.webkitShowPlaybackTargetPicker) p.webkitShowPlaybackTargetPicker(); });
+    } else {
+      alert('Para enviar a la TV abre esta página en Chrome (Android u ordenador) con la TV o Chromecast en la misma red wifi.');
+    }
+  });
 })();
 </script>
 </body>
