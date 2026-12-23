@@ -463,6 +463,18 @@
   @media (prefers-reduced-motion:reduce){
     .gate{transition:none}
   }
+
+  .edition-switch{display:flex;gap:8px;justify-content:center;margin:0 0 12px}
+  .edition-switch button{font:inherit;font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--cream-dim);background:transparent;border:1px solid rgba(245,234,214,.28);
+    border-radius:999px;padding:7px 16px;cursor:pointer}
+  .edition-switch button.active{color:var(--cream);border-color:var(--gold-soft);background:rgba(217,169,79,.14)}
+  .spotify-panel{display:none;width:100%;max-width:520px}
+  .spotify-panel iframe{width:100%;height:480px;border:0;border-radius:14px}
+  .spotify-open{display:block;text-align:center;margin-top:10px;font-size:12px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--gold-soft);text-decoration:none}
+  body.spotify-mode .player,body.spotify-mode .playlist{display:none}
+  body.spotify-mode .spotify-panel{display:block}
 </style>
 </head>
 <body>
@@ -529,6 +541,15 @@
       </div>
     </div>
 
+    <div class="edition-switch" role="tablist" aria-label="Edición">
+      <button id="edIII" class="active" role="tab" aria-selected="true">Winter Jazz III</button>
+      <button id="edI" role="tab" aria-selected="false">Winter Jazz I</button>
+    </div>
+    <div class="spotify-panel" id="spotifyPanel">
+      <iframe id="spotifyFrame" title="Winter Jazz I en Spotify" loading="lazy"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+      <a class="spotify-open" href="https://open.spotify.com/playlist/5ziLBKbZWybD496qz9XZ4F" target="_blank" rel="noopener">Abrir en Spotify</a>
+    </div>
     <section class="playlist" aria-label="Lista de temas">
       <div class="playlist-head">
         <h2>Playlist</h2>
@@ -1137,6 +1158,26 @@
     } else {
       alert('Para enviar a la TV abre esta página en Chrome (Android u ordenador) con la TV o Chromecast en la misma red wifi.');
     }
+  });
+})();
+</script>
+<script>
+(function(){
+  var bIII=document.getElementById('edIII'), bI=document.getElementById('edI');
+  var frame=document.getElementById('spotifyFrame');
+  if(!bIII||!bI) return;
+  bI.addEventListener('click',function(){
+    if(!frame.src) frame.src='https://open.spotify.com/embed/playlist/5ziLBKbZWybD496qz9XZ4F?utm_source=generator&theme=0';
+    document.body.classList.add('spotify-mode');
+    bI.classList.add('active'); bIII.classList.remove('active');
+    bI.setAttribute('aria-selected','true'); bIII.setAttribute('aria-selected','false');
+    if(window.__wj) window.__wj.players.forEach(function(p){p.pause();});
+  });
+  bIII.addEventListener('click',function(){
+    document.body.classList.remove('spotify-mode');
+    bIII.classList.add('active'); bI.classList.remove('active');
+    bIII.setAttribute('aria-selected','true'); bI.setAttribute('aria-selected','false');
+    frame.src='';
   });
 })();
 </script>
