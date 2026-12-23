@@ -946,8 +946,9 @@
   /* Vigilancia de cortes: si el tema deja de avanzar sin que el usuario
      haya pausado, se recarga en el mismo punto y sigue sonando */
   var lastPos = -1, lastAdvanceAt = Date.now();
+  var castConnected = false;
   setInterval(function(){
-    if (!started || userPaused) { lastAdvanceAt = Date.now(); return; }
+    if (!started || userPaused || castConnected) { lastAdvanceAt = Date.now(); return; }
     var cur = players[active];
     if (cur.ended) return;
     if (Math.abs(cur.currentTime - lastPos) > 0.05){
@@ -970,7 +971,47 @@
     navigator.mediaSession.setActionHandler('nexttrack', function(){ els.btnNext.click(); });
     navigator.mediaSession.setActionHandler('previoustrack', function(){ els.btnPrev.click(); });
   }
-  window.__wj={tracks:tracks,getCurrent:function(){return current;},players:players,fire:els.fire};
+  window.__wj={tracks:tracks,getCurrent:function(){return current;},players:players,fire:els.fire,
+    getActivePlayer:function(){ return players[active]; },
+    setCastConnected:function(v){
+      castConnected = !!v;
+      if (castConnected){ userPaused = true; players.forEach(function(p){ p.pause(); }); }
+    },
+    syncFromTv:function(contentId, time, duration, paused){
+      if (contentId){
+        for (var i = 0; i < tracks.length; i++){
+          if (contentId.indexOf(tracks[i].file) !== -1){
+            if (i !== current){ current = i; updateUI(); }
+            break;
+          }
+        }
+      }
+      if (duration > 0 && !seeking){
+        els.seek.value = Math.round((time || 0) / duration * 1000);
+        setFill(els.seek);
+        els.timeTotal.textContent = fmt(duration);
+      }
+      els.timeNow.textContent = fmt(time || 0);
+      setPlayIcon(!paused);
+    },
+    prepareLocal:function(time){
+      var cur = players[active];
+      userPaused = true;
+      if (cur.dataset.trackIndex !== String(current) || !cur.src){
+        cur.src = tracks[current].file;
+        cur.dataset.trackIndex = String(current);
+        cur.load();
+        cur.addEventListener('loadedmetadata', function once(){
+          cur.removeEventListener('loadedmetadata', once);
+          try { cur.currentTime = time || 0; } catch(e){}
+        });
+      } else {
+        try { cur.currentTime = time || 0; } catch(e){}
+      }
+      cur.pause();
+      updateUI();
+      setPlayIcon(false);
+    }};
 })();
 </script>
 <script>
@@ -990,6 +1031,19 @@
     window.__castCtl={rp:rp,rc:rc};
     rc.addEventListener(cast.framework.RemotePlayerEventType.IS_CONNECTED_CHANGED,function(){
       btn.classList.toggle('active',rp.isConnected);
+      if(window.__wj && window.__wj.setCastConnected) window.__wj.setCastConnected(rp.isConnected);
+      if(!rp.isConnected && window.__wj && window.__wj.prepareLocal){
+        window.__wj.prepareLocal(rp.currentTime || 0);
+      }
+    });
+    function syncTv(){
+      if(!rp.isConnected || !window.__wj || !window.__wj.syncFromTv) return;
+      var id = rp.mediaInfo ? rp.mediaInfo.contentId : null;
+      window.__wj.syncFromTv(id, rp.currentTime || 0, rp.duration || 0, !!rp.isPaused);
+    }
+    ['IS_PAUSED_CHANGED','CURRENT_TIME_CHANGED','DURATION_CHANGED','MEDIA_INFO_CHANGED'].forEach(function(name){
+      var type = cast.framework.RemotePlayerEventType[name];
+      if(type) rc.addEventListener(type, syncTv);
     });
     function connected(){ return rp.isConnected; }
     function intercept(id,fn){
@@ -1000,10 +1054,24 @@
     }
     intercept('btnPlay',function(){ rc.playOrPause(); });
     intercept('btnNext',function(){ rc.next(); });
-    intercept('btnPrev',function(){ rc.previous(); });
+    intercept('btnPrev',function(){
+      if(rp.currentTime > 4){ rp.currentTime = 0; rc.seek(); }
+      else rc.previous();
+    });
+    intercept('btnMute',function(){
+      var vol=document.getElementById('volMusic');
+      if(vol){
+        if(vol.value !== '0'){ vol.dataset.lastVol = vol.value; vol.value = 0; }
+        else vol.value = vol.dataset.lastVol || 90;
+        vol.dispatchEvent(new Event('input'));
+      }
+    });
     var seek=document.getElementById('seek');
-    if(seek) seek.addEventListener('change',function(){
-      if(connected() && rp.duration){ rp.currentTime=seek.value/1000*rp.duration; rc.seek(); }
+    if(seek) seek.addEventListener('change',function(e){
+      if(connected() && rp.duration){
+        e.stopImmediatePropagation(); e.preventDefault();
+        rp.currentTime=seek.value/1000*rp.duration; rc.seek();
+      }
     },true);
     var vol=document.getElementById('volMusic');
     if(vol) vol.addEventListener('input',function(){
@@ -1041,6 +1109,9 @@
     req.queueData.startIndex=start;
     req.queueData.repeatMode=chrome.cast.media.RepeatMode.ALL;
     req.autoplay=true;
+    if(start === wj.getCurrent() && wj.getActivePlayer){
+      req.currentTime = wj.getActivePlayer().currentTime || 0;
+    }
     return session.loadMedia(req);
   }
   btn.addEventListener('click',function(){
@@ -1050,7 +1121,7 @@
       var session=ctx.getCurrentSession();
       var go=function(sess){
         loadOnTv(sess).then(function(){
-          wj.players.forEach(function(p){p.pause();});
+          if(wj.setCastConnected) wj.setCastConnected(true);
           btn.classList.add('active');
         }).catch(function(){ alert('No se pudo enviar a la TV.'); });
       };
@@ -1061,8 +1132,8 @@
           if(sess) go(sess);
         }).catch(function(){});
       }
-    } else if(wj && wj.players[0].webkitShowPlaybackTargetPicker){
-      wj.players.forEach(function(p){ if(p.webkitShowPlaybackTargetPicker) p.webkitShowPlaybackTargetPicker(); });
+    } else if(wj && wj.getActivePlayer && wj.getActivePlayer().webkitShowPlaybackTargetPicker){
+      wj.getActivePlayer().webkitShowPlaybackTargetPicker();
     } else {
       alert('Para enviar a la TV abre esta página en Chrome (Android u ordenador) con la TV o Chromecast en la misma red wifi.');
     }
