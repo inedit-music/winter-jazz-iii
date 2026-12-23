@@ -635,6 +635,7 @@
   tracks.forEach(function(t, i){
     var b = document.createElement('button');
     b.className = 'track';
+    b.setAttribute('data-index', i);
     b.innerHTML = '<span class="num">' + (i+1) + '</span>' +
                   '<span class="name"></span>' +
                   '<span class="dur">' + t.dur + '</span>';
@@ -984,18 +985,54 @@
       autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
     });
     castReady=true;
+    var rp=new cast.framework.RemotePlayer();
+    var rc=new cast.framework.RemotePlayerController(rp);
+    window.__castCtl={rp:rp,rc:rc};
+    rc.addEventListener(cast.framework.RemotePlayerEventType.IS_CONNECTED_CHANGED,function(){
+      btn.classList.toggle('active',rp.isConnected);
+    });
+    function connected(){ return rp.isConnected; }
+    function intercept(id,fn){
+      var el=document.getElementById(id);
+      if(el) el.addEventListener('click',function(e){
+        if(connected()){ e.stopImmediatePropagation(); e.preventDefault(); fn(); }
+      },true);
+    }
+    intercept('btnPlay',function(){ rc.playOrPause(); });
+    intercept('btnNext',function(){ rc.next(); });
+    intercept('btnPrev',function(){ rc.previous(); });
+    var seek=document.getElementById('seek');
+    if(seek) seek.addEventListener('change',function(){
+      if(connected() && rp.duration){ rp.currentTime=seek.value/1000*rp.duration; rc.seek(); }
+    },true);
+    var vol=document.getElementById('volMusic');
+    if(vol) vol.addEventListener('input',function(){
+      if(connected()){ rp.volumeLevel=vol.value/100; rc.setVolumeLevel(); }
+    },true);
+    document.addEventListener('click',function(e){
+      if(!connected()) return;
+      var item=e.target.closest ? e.target.closest('[data-index]') : null;
+      if(item){
+        var sess=cast.framework.CastContext.getInstance().getCurrentSession();
+        if(sess){ e.stopImmediatePropagation(); e.preventDefault();
+          window.__wj.getCurrent=window.__wj.getCurrent; // noop
+          loadOnTvFrom(sess,parseInt(item.getAttribute('data-index'),10));
+        }
+      }
+    },true);
   };
   var s=document.createElement('script');
   s.src='https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';
   document.head.appendChild(s);
-  function loadOnTv(session){
-    var wj=window.__wj, start=wj.getCurrent();
+  function loadOnTv(session){ return loadOnTvFrom(session,window.__wj.getCurrent()); }
+  function loadOnTvFrom(session,start){
+    var wj=window.__wj;
     var items=wj.tracks.map(function(t){
       var info=new chrome.cast.media.MediaInfo(new URL(t.file,location.href).href,'audio/mpeg');
       info.metadata=new chrome.cast.media.MusicTrackMediaMetadata();
       info.metadata.title=t.title;
       info.metadata.albumName='Winter Jazz III';
-      info.metadata.images=[new chrome.cast.Image(new URL('poster.jpg',location.href).href)];
+      info.metadata.images=[new chrome.cast.Image(new URL('caratula-tv.jpg',location.href).href)];
       return new chrome.cast.media.QueueItem(info);
     });
     var req=new chrome.cast.media.LoadRequest(items[start].media);
