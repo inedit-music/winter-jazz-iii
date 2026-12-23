@@ -1175,6 +1175,12 @@
       document.addEventListener('visibilitychange',function once(){
         if(document.hidden){ clearTimeout(fallback); document.removeEventListener('visibilitychange',once); }
       });
+      document.addEventListener('visibilitychange',function back(){
+        if(!document.hidden){
+          if(window.__wj && window.__wj.setCastConnected) window.__wj.setCastConnected(false);
+          document.removeEventListener('visibilitychange',back);
+        }
+      });
       location.href='spotify:playlist:'+id;
     });
   });
