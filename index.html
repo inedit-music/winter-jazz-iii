@@ -473,7 +473,9 @@
   .spotify-panel iframe{width:100%;height:480px;border:0;border-radius:14px}
   .spotify-open{display:block;text-align:center;margin-top:10px;font-size:12px;letter-spacing:.18em;
     text-transform:uppercase;color:var(--gold-soft);text-decoration:none}
-  body.spotify-mode .player,body.spotify-mode .playlist{display:none}
+  body.spotify-mode .player,body.spotify-mode .playlist,body.spotify-mode .scene header{display:none}
+  body.spotify-mode .scene{padding-top:calc(56.25vw + 10px)}
+  .edition-switch{position:relative;z-index:5}
   body.spotify-mode .spotify-panel{display:block}
 </style>
 </head>
@@ -542,9 +544,9 @@
     </div>
 
     <div class="edition-switch" role="tablist" aria-label="Edición">
-      <button id="edIII" class="active" role="tab" aria-selected="true">Winter Jazz III</button>
       <button id="edI" role="tab" aria-selected="false">Winter Jazz I</button>
       <button id="edII" role="tab" aria-selected="false">Winter Jazz II</button>
+      <button id="edIII" class="active" role="tab" aria-selected="true">Winter Jazz III</button>
     </div>
     <div class="spotify-panel" id="spotifyPanel">
       <iframe id="spotifyFrame" title="Winter Jazz I en Spotify" loading="lazy"
@@ -1179,6 +1181,7 @@
       btns[k].setAttribute('aria-selected',k===ed?'true':'false');
     });
     if(ed==='III'){
+      if(window.__wj && window.__wj.setCastConnected) window.__wj.setCastConnected(false);
       document.body.classList.remove('spotify-mode');
       frame.src='';
     } else {
@@ -1186,7 +1189,7 @@
       frame.title='Winter Jazz '+ed+' en Spotify';
       if(openLink) openLink.href='https://open.spotify.com/playlist/'+lists[ed];
       document.body.classList.add('spotify-mode');
-      if(window.__wj) window.__wj.players.forEach(function(p){p.pause();});
+      if(window.__wj && window.__wj.setCastConnected) window.__wj.setCastConnected(true);
     }
   }
   Object.keys(btns).forEach(function(k){
