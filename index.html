@@ -544,6 +544,7 @@
     <div class="edition-switch" role="tablist" aria-label="Edición">
       <button id="edIII" class="active" role="tab" aria-selected="true">Winter Jazz III</button>
       <button id="edI" role="tab" aria-selected="false">Winter Jazz I</button>
+      <button id="edII" role="tab" aria-selected="false">Winter Jazz II</button>
     </div>
     <div class="spotify-panel" id="spotifyPanel">
       <iframe id="spotifyFrame" title="Winter Jazz I en Spotify" loading="lazy"
@@ -1163,21 +1164,33 @@
 </script>
 <script>
 (function(){
-  var bIII=document.getElementById('edIII'), bI=document.getElementById('edI');
+  var btns={III:document.getElementById('edIII'),I:document.getElementById('edI'),II:document.getElementById('edII')};
   var frame=document.getElementById('spotifyFrame');
-  if(!bIII||!bI) return;
-  bI.addEventListener('click',function(){
-    if(!frame.src) frame.src='https://open.spotify.com/embed/playlist/5ziLBKbZWybD496qz9XZ4F?utm_source=generator&theme=0';
-    document.body.classList.add('spotify-mode');
-    bI.classList.add('active'); bIII.classList.remove('active');
-    bI.setAttribute('aria-selected','true'); bIII.setAttribute('aria-selected','false');
-    if(window.__wj) window.__wj.players.forEach(function(p){p.pause();});
-  });
-  bIII.addEventListener('click',function(){
-    document.body.classList.remove('spotify-mode');
-    bIII.classList.add('active'); bI.classList.remove('active');
-    bIII.setAttribute('aria-selected','true'); bI.setAttribute('aria-selected','false');
-    frame.src='';
+  var openLink=document.querySelector('.spotify-open');
+  var lists={
+    I:'5ziLBKbZWybD496qz9XZ4F',
+    II:'7atXPk8tbIESQzDkY0NT9V'
+  };
+  if(!btns.III) return;
+  function select(ed){
+    Object.keys(btns).forEach(function(k){
+      if(!btns[k]) return;
+      btns[k].classList.toggle('active',k===ed);
+      btns[k].setAttribute('aria-selected',k===ed?'true':'false');
+    });
+    if(ed==='III'){
+      document.body.classList.remove('spotify-mode');
+      frame.src='';
+    } else {
+      frame.src='https://open.spotify.com/embed/playlist/'+lists[ed]+'?utm_source=generator&theme=0';
+      frame.title='Winter Jazz '+ed+' en Spotify';
+      if(openLink) openLink.href='https://open.spotify.com/playlist/'+lists[ed];
+      document.body.classList.add('spotify-mode');
+      if(window.__wj) window.__wj.players.forEach(function(p){p.pause();});
+    }
+  }
+  Object.keys(btns).forEach(function(k){
+    if(btns[k]) btns[k].addEventListener('click',function(){ select(k); });
   });
 })();
 </script>
